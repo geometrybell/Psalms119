@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Psalm 119 — Study Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1510;
+    --parchment: #f7f2e8;
+    --parchment-dark: #ede7d5;
+    --gold: #b8913a;
+    --gold-light: #d4a853;
+    --crimson: #8b1a2a;
+    --slate: #4a5568;
+    --muted: #8c7d6b;
+    --border: #d5c9b0;
+    --niv-accent: #1e4a7a;
+    --esv-accent: #2d5a3d;
+    --nkjv-accent: #6b2d1e;
+    --shadow: 0 4px 24px rgba(26,21,16,0.12);
+    --success: #2d5a3d;
+    --error: #8b1a2a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    background: var(--parchment);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ───────────────────────────────────────── */
+  header {
+    background: var(--ink);
+    color: var(--parchment);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    border-bottom: 2px solid var(--gold);
+  }
+  .logo {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--gold-light);
+  }
+  .logo span { color: var(--parchment); font-weight: 400; }
+
+  .user-info {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--gold-light);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .btn-auth {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: var(--gold-light);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-auth:hover { background: var(--gold); color: var(--ink); }
+
+  /* ── MAIN TABS ────────────────────────────────────── */
+  .main-tabs {
+    display: flex;
+    background: var(--parchment-dark);
+    border-bottom: 1px solid var(--border);
+  }
+  .main-tab {
+    padding: 1rem 2rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  .main-tab:hover { color: var(--ink); }
+  .main-tab.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+    background: var(--parchment);
+  }
+
+  /* ── TAB CONTENT ──────────────────────────────────── */
+  .tab-content {
+    display: none;
+    padding: 2rem;
+    min-height: calc(100vh - 64px - 52px);
+  }
+  .tab-content.active { display: block; }
+
+  /* ── STUDY DASHBOARD ──────────────────────────────── */
+  .dashboard-controls {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .control-group label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  select, input[type="text"], input[type="number"] {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 3px;
+    outline: none;
+  }
+  select:focus, input:focus {
+    border-color: var(--gold);
+  }
+
+  .btn {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border);
+    background: var(--ink);
+    color: var(--gold-light);
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+  .btn:hover { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+  .btn-secondary {
+    background: white;
+    color: var(--ink);
+  }
+  .btn-secondary:hover { background: var(--parchment-dark); }
+  .btn-success { background: var(--success); border-color: var(--success); color: white; }
+  .btn-success:hover { background: #1e4a2a; }
+
+  /* ── VERSE TABLE ──────────────────────────────────── */
+  .verse-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    box-shadow: var(--shadow);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .verse-table th {
+    background: var(--ink);
+    color: var(--gold-light);
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 2px solid var(--gold);
+  }
+  .verse-table td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .verse-table tr:hover td {
+    background: rgba(184,145,58,0.05);
+  }
+
+  .translation-cell {
+    font-family: 'Cinzel', serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    width: 100px;
+  }
+  .translation-cell.niv { color: var(--niv-accent); }
+  .translation-cell.esv { color: var(--esv-accent); }
+  .translation-cell.nkjv { color: var(--nkjv-accent); }
+
+  .verse-num-cell {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--gold);
+    width: 60px;
+    text-align: center;
+  }
+
+  .verse-content-cell {
+    line-height: 1.8;
+  }
+  .verse-text-main {
+    font-size: 1.1rem;
+    font-style: italic;
+    margin-bottom: 1rem;
+    color: var(--ink);
+  }
+  .verse-notes {
+    font-size: 0.9rem;
+    color: var(--slate);
+    padding-left: 1rem;
+    border-left: 3px solid var(--border);
+  }
+  .verse-notes strong { color: var(--ink); }
+  .verse-notes em { color: var(--gold); }
+
+  /* ── CUSTOM FIELDS ────────────────────────────────── */
+  .custom-fields-section {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 2px solid var(--border);
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .custom-field-row {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  .custom-field-row select {
+    min-width: 200px;
+  }
+  .custom-field-content {
+    flex: 1;
+    padding: 0.75rem;
+    background: var(--parchment);
+    border-radius: 3px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .remove-field {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.25rem;
+  }
+  .remove-field:hover { color: var(--error); }
+
+  /* ── ADMIN / IMPORT TAB ───────────────────────────── */
+  .admin-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+  @media (max-width: 900px) {
+    .admin-grid { grid-template-columns: 1fr; }
+  }
+
+  .admin-panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .admin-panel-header {
+    background: var(--ink);
+    color: var(--gold-light);
+    padding: 1rem 1.5rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+  }
+  .admin-panel-body {
+    padding: 1.5rem;
+  }
+
+  .form-group {
+    margin-bottom: 1.25rem;
+  }
+  .form-group label {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--parchment);
+  }
+  .form-group textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.6;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+
+  .form-row {
+    display: flex;
+    gap: 1rem;
+  }
+  .form-row .form-group { flex: 1; }
+
+  .message {
+    padding: 0.75rem 1rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+  }
+  .message.success {
+    background: rgba(45,90,61,0.1);
+    color: var(--success);
+    border: 1px solid var(--success);
+  }
+  .message.error {
+    background: rgba(139,26,42,0.1);
+    color: var(--error);
+    border: 1px solid var(--error);
+  }
+
+  /* ── DATA SOURCES TABLE ───────────────────────────── */
+  .data-sources-list {
+    margin-top: 1.5rem;
+  }
+  .data-source-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: var(--parchment);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    margin-bottom: 0.5rem;
+  }
+  .data-source-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+  }
+  .data-source-meta {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  /* ── VERSE BROWSER (Admin) ────────────────────────── */
+  .verse-browser {
+    margin-top: 2rem;
+  }
+  .verse-browser-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  .verse-browser-table th {
+    background: var(--parchment-dark);
+    padding: 0.6rem;
+    text-align: left;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .verse-browser-table td {
+    padding: 0.6rem;
+    border-bottom: 1px solid var(--parchment-dark);
+  }
+  .verse-browser-table tr:hover td {
+    background: rgba(184,145,58,0.05);
+  }
+  .status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+  }
+  .status-dot.complete { background: var(--success); }
+  .status-dot.partial { background: var(--gold); }
+  .status-dot.empty { background: var(--border); }
+
+  /* ── MODAL ─────────────────────────────────────────── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(26,21,16,0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.visible { display: flex; }
+  .modal {
+    background: var(--parchment);
+    border-radius: 6px;
+    padding: 2rem;
+    max-width: 450px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.2rem;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+  .modal-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .modal-buttons button { flex: 1; }
+
+  /* ── LOADING ──────────────────────────────────────── */
+  .loading {
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* ── SCROLLBAR ────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--parchment); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo"><span>Psalm</span> 119 <span>·</span> Study Dashboard</div>
+  <div class="user-info" id="userInfo">
+    <button class="btn-auth" onclick="showLoginModal()">Login</button>
+  </div>
+</header>
+
+<!-- MAIN TABS -->
+<div class="main-tabs">
+  <div class="main-tab active" onclick="switchMainTab('dashboard')">Study Dashboard</div>
+  <div class="main-tab" onclick="switchMainTab('admin')">Admin / Import</div>
+  <div class="main-tab" onclick="switchMainTab('sources')">Data Sources</div>
+</div>
+
+<!-- TAB: STUDY DASHBOARD -->
+<div class="tab-content active" id="tab-dashboard">
+  <div class="dashboard-controls">
+    <div class="control-group">
+      <label>Verse</label>
+      <select id="verseSelect" onchange="loadVerseData()">
+        <option value="">Select verse...</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>Stanza</label>
+      <select id="stanzaFilter" onchange="filterByStanza()">
+        <option value="">All Stanzas</option>
+      </select>
+    </div>
+    <button class="btn" onclick="loadVerseData()">Load Verse</button>
+  </div>
+
+  <!-- Verse Display Table -->
+  <table class="verse-table" id="verseTable">
+    <thead>
+      <tr>
+        <th>Translation</th>
+        <th>Verse</th>
+        <th>Text & Study Notes</th>
+      </tr>
+    </thead>
+    <tbody id="verseTableBody">
+      <tr>
+        <td colspan="3" class="loading">Select a verse to begin studying...</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Custom Fields Section -->
+  <div class="custom-fields-section">
+    <div class="section-header">
+      <span class="section-title">Custom Fields</span>
+      <button class="btn btn-secondary" onclick="addCustomField()">+ Add Field</button>
+    </div>
+    <div id="customFieldsContainer">
+      <!-- Dynamic custom fields will be added here -->
+    </div>
+  </div>
+</div>
+
+<!-- TAB: ADMIN / IMPORT -->
+<div class="tab-content" id="tab-admin">
+  <div class="admin-grid">
+
+    <!-- Import Verse Panel -->
+    <div class="admin-panel">
+      <div class="admin-panel-header">Import Verse Data</div>
+      <div class="admin-panel-body">
+        <div id="importMessage"></div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Verse Number</label>
+            <select id="importVerseNum">
+              <option value="">Select...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Translation</label>
+            <select id="importTranslation">
+              <option value="NIV">NIV</option>
+              <option value="ESV">ESV</option>
+              <option value="NKJV">NKJV (Radmacher)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Verse Text</label>
+          <textarea id="importVerseText" placeholder="Paste the verse text here..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Study Notes / Commentary</label>
+          <textarea id="importNotes" placeholder="Paste study notes, Hebrew word info, cross-references..."></textarea>
+        </div>
+
+        <button class="btn btn-success" onclick="saveVerseImport()" style="width:100%;">Save to Database</button>
+
+        <!-- Quick Navigation -->
+        <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+          <button class="btn btn-secondary" onclick="goToPrevVerse()" style="flex:1;">← Previous</button>
+          <button class="btn btn-secondary" onclick="goToNextVerse()" style="flex:1;">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Verse Status Panel -->
+    <div class="admin-panel">
+      <div class="admin-panel-header">Verse Import Status</div>
+      <div class="admin-panel-body">
+        <div class="control-group" style="margin-bottom: 1rem;">
+          <label>Filter by Stanza:</label>
+          <select id="adminStanzaFilter" onchange="loadVerseStatus()" style="margin-left: 0.5rem;">
+            <option value="">All</option>
+          </select>
+        </div>
+
+        <div id="verseStatusList" style="max-height: 400px; overflow-y: auto;">
+          <div class="loading">Loading...</div>
+        </div>
+
+        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+          <div style="display: flex; gap: 1rem; font-size: 0.8rem; color: var(--muted);">
+            <span><span class="status-dot complete"></span> Complete (3 translations)</span>
+            <span><span class="status-dot partial"></span> Partial</span>
+            <span><span class="status-dot empty"></span> Empty</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TAB: DATA SOURCES -->
+<div class="tab-content" id="tab-sources">
+  <div class="admin-grid">
+
+    <!-- Create Data Source -->
+    <div class="admin-panel">
+      <div class="admin-panel-header">Create Custom Data Source</div>
+      <div class="admin-panel-body">
+        <div id="sourceMessage"></div>
+
+        <div class="form-group">
+          <label>Source Name</label>
+          <input type="text" id="sourceName" placeholder="e.g., Hebrew Word Studies, Cross References...">
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="sourceDescription" placeholder="What kind of data will this source contain?"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Columns</label>
+          <div id="sourceColumns">
+            <div class="form-row" style="margin-bottom: 0.5rem;">
+              <input type="text" placeholder="Column name" class="source-col-name">
+              <select class="source-col-type">
+                <option value="text">Text</option>
+                <option value="html">Rich Text (HTML)</option>
+                <option value="number">Number</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-secondary" onclick="addSourceColumn()" style="margin-top: 0.5rem;">+ Add Column</button>
+        </div>
+
+        <button class="btn btn-success" onclick="createDataSource()" style="width:100%;">Create Data Source</button>
+      </div>
+    </div>
+
+    <!-- Existing Data Sources -->
+    <div class="admin-panel">
+      <div class="admin-panel-header">Existing Data Sources</div>
+      <div class="admin-panel-body">
+        <div id="dataSourcesList">
+          <div class="loading">Loading...</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Data Entry Section -->
+  <div class="admin-panel" style="margin-top: 2rem;" id="dataEntryPanel" style="display:none;">
+    <div class="admin-panel-header">Add Data to Source: <span id="dataEntrySourceName"></span></div>
+    <div class="admin-panel-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Link to Verse (optional)</label>
+          <select id="dataEntryVerse">
+            <option value="">No verse link</option>
+          </select>
+        </div>
+      </div>
+      <div id="dataEntryFields">
+        <!-- Dynamic fields based on source columns -->
+      </div>
+      <button class="btn btn-success" onclick="saveDataEntry()" style="width:100%;">Save Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <h2 id="loginTitle">Login</h2>
+    <div id="loginError" class="message error" style="display:none;"></div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="loginEmail">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPassword">
+    </div>
+    <div class="form-group" id="loginNameGroup" style="display:none;">
+      <label>Name</label>
+      <input type="text" id="loginName">
+    </div>
+    <div class="modal-buttons">
+      <button class="btn btn-secondary" onclick="hideLoginModal()">Cancel</button>
+      <button class="btn" id="loginSubmitBtn" onclick="submitLogin()">Login</button>
+    </div>
+    <p style="text-align:center; margin-top:1rem; font-size:0.85rem; color:var(--muted);">
+      <span id="loginToggleText">Don't have an account?</span>
+      <a href="#" style="color:var(--gold);" onclick="toggleLoginMode()">
+        <span id="loginToggleLink">Register</span>
+      </a>
+    </p>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+let currentUser = null;
+let authToken = localStorage.getItem('token');
+let stanzas = [];
+let dataSources = [];
+let currentDataSource = null;
+
+// ══════════════════════════════════════════════════════════════
+// API HELPER
+// ══════════════════════════════════════════════════════════════
+async function api(endpoint, options = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+
+  const res = await fetch(`/api${endpoint}`, { ...options, headers });
+  const data = await res.json();
+
+  if (!res.ok) throw new Error(data.error || 'API error');
+  return data;
+}
+
+// ══════════════════════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════════════════════
+let isLoginMode = true;
+
+function showLoginModal() {
+  document.getElementById('loginModal').classList.add('visible');
+  document.getElementById('loginError').style.display = 'none';
+}
+
+function hideLoginModal() {
+  document.getElementById('loginModal').classList.remove('visible');
+}
+
+function toggleLoginMode() {
+  isLoginMode = !isLoginMode;
+  document.getElementById('loginTitle').textContent = isLoginMode ? 'Login' : 'Register';
+  document.getElementById('loginSubmitBtn').textContent = isLoginMode ? 'Login' : 'Register';
+  document.getElementById('loginNameGroup').style.display = isLoginMode ? 'none' : 'block';
+  document.getElementById('loginToggleText').textContent = isLoginMode ? "Don't have an account?" : "Already have an account?";
+  document.getElementById('loginToggleLink').textContent = isLoginMode ? 'Register' : 'Login';
+}
+
+async function submitLogin() {
+  const email = document.getElementById('loginEmail').value;
+  const password = document.getElementById('loginPassword').value;
+  const name = document.getElementById('loginName').value;
+
+  try {
+    const endpoint = isLoginMode ? '/auth/login' : '/auth/register';
+    const body = isLoginMode ? { email, password } : { email, password, name };
+    const data = await api(endpoint, { method: 'POST', body: JSON.stringify(body) });
+
+    authToken = data.token;
+    currentUser = data.user;
+    localStorage.setItem('token', authToken);
+
+    hideLoginModal();
+    updateUserDisplay();
+  } catch (err) {
+    document.getElementById('loginError').textContent = err.message;
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+
+function logout() {
+  authToken = null;
+  currentUser = null;
+  localStorage.removeItem('token');
+  updateUserDisplay();
+}
+
+function updateUserDisplay() {
+  const info = document.getElementById('userInfo');
+  if (currentUser) {
+    info.innerHTML = `
+      <span>${currentUser.name || currentUser.email}</span>
+      ${currentUser.role === 'admin' ? '<span style="color:var(--gold);">[Admin]</span>' : ''}
+      <button class="btn-auth" onclick="logout()">Logout</button>
+    `;
+  } else {
+    info.innerHTML = '<button class="btn-auth" onclick="showLoginModal()">Login</button>';
+  }
+}
+
+async function checkAuth() {
+  if (authToken) {
+    try {
+      currentUser = await api('/auth/me');
+      updateUserDisplay();
+    } catch {
+      authToken = null;
+      localStorage.removeItem('token');
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════════════════════
+function switchMainTab(tab) {
+  document.querySelectorAll('.main-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+  document.querySelector(`.main-tab[onclick*="${tab}"]`).classList.add('active');
+  document.getElementById(`tab-${tab}`).classList.add('active');
+
+  if (tab === 'admin') loadVerseStatus();
+  if (tab === 'sources') loadDataSources();
+}
+
+// ══════════════════════════════════════════════════════════════
+// LOAD INITIAL DATA
+// ══════════════════════════════════════════════════════════════
+async function loadStanzas() {
+  try {
+    stanzas = await api('/stanzas');
+
+    // Populate verse selects
+    const verseSelect = document.getElementById('verseSelect');
+    const importVerseNum = document.getElementById('importVerseNum');
+    const dataEntryVerse = document.getElementById('dataEntryVerse');
+
+    for (let i = 1; i <= 176; i++) {
+      const stanza = stanzas.find(s => i >= s.start_verse && i <= s.end_verse);
+      const label = `${i} (${stanza?.letter_name || ''})`;
+
+      verseSelect.innerHTML += `<option value="${i}">${label}</option>`;
+      importVerseNum.innerHTML += `<option value="${i}">${label}</option>`;
+      dataEntryVerse.innerHTML += `<option value="${i}">${label}</option>`;
+    }
+
+    // Populate stanza filters
+    const stanzaFilters = [
+      document.getElementById('stanzaFilter'),
+      document.getElementById('adminStanzaFilter')
+    ];
+
+    stanzas.forEach(s => {
+      const opt = `<option value="${s.id}">${s.letter_hebrew} ${s.letter_name} (${s.start_verse}-${s.end_verse})</option>`;
+      stanzaFilters.forEach(sel => sel.innerHTML += opt);
+    });
+
+  } catch (err) {
+    console.error('Load stanzas error:', err);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// STUDY DASHBOARD
+// ══════════════════════════════════════════════════════════════
+async function loadVerseData() {
+  const verseNum = document.getElementById('verseSelect').value;
+  if (!verseNum) return;
+
+  const tbody = document.getElementById('verseTableBody');
+  tbody.innerHTML = '<tr><td colspan="3" class="loading">Loading...</td></tr>';
+
+  try {
+    const verse = await api(`/verses/${verseNum}`);
+
+    let html = '';
+    const translations = ['NIV', 'ESV', 'NKJV'];
+
+    for (const code of translations) {
+      const trans = verse.translations.find(t => t.code === code);
+      const notes = verse.notes.filter(n => n.translation === code || (!n.translation && code === 'NIV'));
+
+      html += `
+        <tr>
+          <td class="translation-cell ${code.toLowerCase()}">${code}</td>
+          <td class="verse-num-cell">${verseNum}</td>
+          <td class="verse-content-cell">
+            <div class="verse-text-main">${trans?.text || '<em>No text imported yet</em>'}</div>
+            ${notes.length > 0 ? `
+              <div class="verse-notes">
+                ${notes.map(n => n.content).join('<br><br>')}
+              </div>
+            ` : ''}
+          </td>
+        </tr>
+      `;
+    }
+
+    tbody.innerHTML = html;
+
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="3" class="loading">Error: ${err.message}</td></tr>`;
+  }
+}
+
+function filterByStanza() {
+  const stanzaId = document.getElementById('stanzaFilter').value;
+  const verseSelect = document.getElementById('verseSelect');
+
+  if (!stanzaId) {
+    // Show all verses
+    Array.from(verseSelect.options).forEach(opt => opt.style.display = '');
+  } else {
+    const stanza = stanzas.find(s => s.id == stanzaId);
+    Array.from(verseSelect.options).forEach(opt => {
+      const v = parseInt(opt.value);
+      opt.style.display = (!v || (v >= stanza.start_verse && v <= stanza.end_verse)) ? '' : 'none';
+    });
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// CUSTOM FIELDS
+// ══════════════════════════════════════════════════════════════
+let customFieldCount = 0;
+
+async function addCustomField() {
+  const container = document.getElementById('customFieldsContainer');
+  const fieldId = ++customFieldCount;
+
+  // Load data sources for dropdown
+  if (dataSources.length === 0) {
+    try {
+      dataSources = await api('/custom/tables');
+    } catch { dataSources = []; }
+  }
+
+  const sourceOptions = dataSources.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+
+  const fieldHtml = `
+    <div class="custom-field-row" id="customField${fieldId}">
+      <select onchange="loadFieldData(${fieldId}, this.value)">
+        <option value="">Select data source...</option>
+        <option value="terms">Hebrew Terms</option>
+        <option value="crossrefs">Cross References</option>
+        <option value="notes">Study Notes</option>
+        ${sourceOptions}
+      </select>
+      <div class="custom-field-content" id="fieldContent${fieldId}">
+        <em>Select a data source to load data...</em>
+      </div>
+      <button class="remove-field" onclick="removeCustomField(${fieldId})">×</button>
+    </div>
+  `;
+
+  container.insertAdjacentHTML('beforeend', fieldHtml);
+}
+
+async function loadFieldData(fieldId, source) {
+  const verseNum = document.getElementById('verseSelect').value;
+  const content = document.getElementById(`fieldContent${fieldId}`);
+
+  if (!source || !verseNum) {
+    content.innerHTML = '<em>Select a verse and data source...</em>';
+    return;
+  }
+
+  try {
+    let data;
+    if (source === 'terms') {
+      data = await api(`/verses/${verseNum}/terms`);
+      content.innerHTML = data.length > 0
+        ? data.map(t => `<strong>${t.hebrew}</strong> (${t.transliteration}): ${t.english_term} — ${t.definition || ''}`).join('<br><br>')
+        : '<em>No Hebrew terms linked to this verse</em>';
+    } else if (source === 'crossrefs') {
+      data = await api(`/verses/${verseNum}/crossrefs`);
+      content.innerHTML = data.length > 0
+        ? data.map(r => `• ${r.reference_text}`).join('<br>')
+        : '<em>No cross references for this verse</em>';
+    } else if (source === 'notes') {
+      data = await api(`/verses/${verseNum}/notes`);
+      content.innerHTML = data.length > 0
+        ? data.map(n => `<strong>${n.translation || 'General'}:</strong> ${n.content}`).join('<br><br>')
+        : '<em>No study notes for this verse</em>';
+    } else {
+      // Custom data source
+      const tableData = await api(`/custom/tables/${source}/rows`);
+      const rows = tableData.rows.filter(r => r.verse_number == verseNum);
+      if (rows.length > 0) {
+        content.innerHTML = rows.map(r => {
+          const cells = r.cells || {};
+          return Object.entries(cells).map(([k, v]) => `<strong>${k}:</strong> ${v}`).join('<br>');
+        }).join('<hr>');
+      } else {
+        content.innerHTML = '<em>No data for this verse in this source</em>';
+      }
+    }
+  } catch (err) {
+    content.innerHTML = `<em>Error loading: ${err.message}</em>`;
+  }
+}
+
+function removeCustomField(fieldId) {
+  document.getElementById(`customField${fieldId}`)?.remove();
+}
+
+// ══════════════════════════════════════════════════════════════
+// ADMIN - IMPORT VERSES
+// ══════════════════════════════════════════════════════════════
+async function saveVerseImport() {
+  const verseNum = document.getElementById('importVerseNum').value;
+  const translation = document.getElementById('importTranslation').value;
+  const text = document.getElementById('importVerseText').value.trim();
+  const notes = document.getElementById('importNotes').value.trim();
+
+  const msgDiv = document.getElementById('importMessage');
+
+  if (!verseNum || !text) {
+    msgDiv.innerHTML = '<div class="message error">Please select a verse and enter text.</div>';
+    return;
+  }
+
+  try {
+    // Save verse text
+    await api('/admin/verses', {
+      method: 'POST',
+      body: JSON.stringify({
+        verse_number: parseInt(verseNum),
+        translation_code: translation,
+        text: text
+      })
+    });
+
+    // Save notes if provided
+    if (notes) {
+      await api('/admin/notes', {
+        method: 'POST',
+        body: JSON.stringify({
+          verse_number: parseInt(verseNum),
+          translation_code: translation,
+          note_type: 'translation_note',
+          content: notes
+        })
+      });
+    }
+
+    msgDiv.innerHTML = '<div class="message success">Saved successfully!</div>';
+    loadVerseStatus();
+
+    // Clear notes field but keep verse for quick entry
+    document.getElementById('importNotes').value = '';
+
+  } catch (err) {
+    msgDiv.innerHTML = `<div class="message error">Error: ${err.message}</div>`;
+  }
+}
+
+function goToPrevVerse() {
+  const select = document.getElementById('importVerseNum');
+  const current = parseInt(select.value) || 1;
+  if (current > 1) {
+    select.value = current - 1;
+    loadVerseForEdit(current - 1);
+  }
+}
+
+function goToNextVerse() {
+  const select = document.getElementById('importVerseNum');
+  const current = parseInt(select.value) || 0;
+  if (current < 176) {
+    select.value = current + 1;
+    loadVerseForEdit(current + 1);
+  }
+}
+
+async function loadVerseForEdit(verseNum) {
+  const translation = document.getElementById('importTranslation').value;
+
+  try {
+    const verse = await api(`/verses/${verseNum}`);
+    const trans = verse.translations.find(t => t.code === translation);
+    const notes = verse.notes.filter(n => n.translation === translation);
+
+    document.getElementById('importVerseText').value = trans?.text || '';
+    document.getElementById('importNotes').value = notes.map(n => n.content).join('\n\n');
+  } catch {
+    document.getElementById('importVerseText').value = '';
+    document.getElementById('importNotes').value = '';
+  }
+}
+
+async function loadVerseStatus() {
+  const stanzaId = document.getElementById('adminStanzaFilter').value;
+  const container = document.getElementById('verseStatusList');
+
+  try {
+    const verses = await api('/verses?limit=176');
+    let filtered = verses.verses;
+
+    if (stanzaId) {
+      const stanza = stanzas.find(s => s.id == stanzaId);
+      filtered = filtered.filter(v => v.verse_number >= stanza.start_verse && v.verse_number <= stanza.end_verse);
+    }
+
+    let html = '<table class="verse-browser-table"><thead><tr><th>Verse</th><th>NIV</th><th>ESV</th><th>NKJV</th><th></th></tr></thead><tbody>';
+
+    for (const v of filtered) {
+      const trans = v.translations || [];
+      const hasNiv = trans.some(t => t.translation === 'NIV' && t.text);
+      const hasEsv = trans.some(t => t.translation === 'ESV' && t.text);
+      const hasNkjv = trans.some(t => t.translation === 'NKJV' && t.text);
+      const count = [hasNiv, hasEsv, hasNkjv].filter(Boolean).length;
+      const status = count === 3 ? 'complete' : count > 0 ? 'partial' : 'empty';
+
+      html += `
+        <tr>
+          <td><span class="status-dot ${status}"></span>${v.verse_number}</td>
+          <td>${hasNiv ? '✓' : '—'}</td>
+          <td>${hasEsv ? '✓' : '—'}</td>
+          <td>${hasNkjv ? '✓' : '—'}</td>
+          <td><button class="btn btn-secondary" style="padding:0.25rem 0.5rem;font-size:0.7rem;" onclick="editVerse(${v.verse_number})">Edit</button></td>
+        </tr>
+      `;
+    }
+
+    html += '</tbody></table>';
+    container.innerHTML = html;
+
+  } catch (err) {
+    container.innerHTML = `<div class="loading">Error: ${err.message}</div>`;
+  }
+}
+
+function editVerse(num) {
+  document.getElementById('importVerseNum').value = num;
+  loadVerseForEdit(num);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ══════════════════════════════════════════════════════════════
+// DATA SOURCES
+// ══════════════════════════════════════════════════════════════
+function addSourceColumn() {
+  const container = document.getElementById('sourceColumns');
+  container.insertAdjacentHTML('beforeend', `
+    <div class="form-row" style="margin-bottom: 0.5rem;">
+      <input type="text" placeholder="Column name" class="source-col-name">
+      <select class="source-col-type">
+        <option value="text">Text</option>
+        <option value="html">Rich Text (HTML)</option>
+        <option value="number">Number</option>
+      </select>
+      <button class="btn btn-secondary" onclick="this.parentElement.remove()" style="padding:0.4rem;">×</button>
+    </div>
+  `);
+}
+
+async function createDataSource() {
+  const name = document.getElementById('sourceName').value.trim();
+  const description = document.getElementById('sourceDescription').value.trim();
+  const msgDiv = document.getElementById('sourceMessage');
+
+  if (!name) {
+    msgDiv.innerHTML = '<div class="message error">Please enter a source name.</div>';
+    return;
+  }
+
+  const columns = [];
+  document.querySelectorAll('#sourceColumns .form-row').forEach(row => {
+    const colName = row.querySelector('.source-col-name').value.trim();
+    const colType = row.querySelector('.source-col-type').value;
+    if (colName) columns.push({ name: colName, type: colType });
+  });
+
+  try {
+    // Create table
+    const table = await api('/custom/tables', {
+      method: 'POST',
+      body: JSON.stringify({ name, description })
+    });
+
+    // Add columns
+    for (let i = 0; i < columns.length; i++) {
+      await api(`/custom/tables/${table.id}/columns`, {
+        method: 'POST',
+        body: JSON.stringify({
+          column_name: columns[i].name,
+          column_type: columns[i].type,
+          column_order: i
+        })
+      });
+    }
+
+    msgDiv.innerHTML = '<div class="message success">Data source created!</div>';
+    document.getElementById('sourceName').value = '';
+    document.getElementById('sourceDescription').value = '';
+    loadDataSources();
+
+  } catch (err) {
+    msgDiv.innerHTML = `<div class="message error">Error: ${err.message}</div>`;
+  }
+}
+
+async function loadDataSources() {
+  const container = document.getElementById('dataSourcesList');
+
+  try {
+    dataSources = await api('/custom/tables');
+
+    if (dataSources.length === 0) {
+      container.innerHTML = '<div class="loading">No custom data sources yet. Create one above!</div>';
+      return;
+    }
+
+    container.innerHTML = dataSources.map(s => `
+      <div class="data-source-item">
+        <div>
+          <div class="data-source-name">${s.name}</div>
+          <div class="data-source-meta">${s.column_count || 0} columns · ${s.row_count || 0} rows</div>
+        </div>
+        <div>
+          <button class="btn btn-secondary" onclick="openDataEntry(${s.id}, '${s.name}')" style="margin-right:0.5rem;">Add Data</button>
+          <button class="btn btn-secondary" onclick="viewSourceData(${s.id})">View</button>
+        </div>
+      </div>
+    `).join('');
+
+  } catch (err) {
+    container.innerHTML = `<div class="loading">Error: ${err.message}</div>`;
+  }
+}
+
+async function openDataEntry(sourceId, sourceName) {
+  currentDataSource = sourceId;
+  document.getElementById('dataEntrySourceName').textContent = sourceName;
+  document.getElementById('dataEntryPanel').style.display = 'block';
+
+  try {
+    const table = await api(`/custom/tables/${sourceId}`);
+    const fieldsContainer = document.getElementById('dataEntryFields');
+
+    fieldsContainer.innerHTML = table.columns.map(col => `
+      <div class="form-group">
+        <label>${col.column_name}</label>
+        ${col.column_type === 'html'
+          ? `<textarea id="dataEntry_${col.id}" placeholder="Enter ${col.column_name}..."></textarea>`
+          : `<input type="${col.column_type === 'number' ? 'number' : 'text'}" id="dataEntry_${col.id}" placeholder="Enter ${col.column_name}...">`
+        }
+      </div>
+    `).join('');
+
+    document.getElementById('dataEntryPanel').scrollIntoView({ behavior: 'smooth' });
+
+  } catch (err) {
+    alert('Error loading source: ' + err.message);
+  }
+}
+
+async function saveDataEntry() {
+  const verseNum = document.getElementById('dataEntryVerse').value;
+
+  try {
+    const table = await api(`/custom/tables/${currentDataSource}`);
+    const cells = {};
+
+    table.columns.forEach(col => {
+      const input = document.getElementById(`dataEntry_${col.id}`);
+      if (input && input.value.trim()) {
+        cells[col.column_name] = input.value.trim();
+      }
+    });
+
+    await api(`/custom/tables/${currentDataSource}/rows`, {
+      method: 'POST',
+      body: JSON.stringify({
+        verse_number: verseNum ? parseInt(verseNum) : null,
+        cells
+      })
+    });
+
+    alert('Data saved!');
+    loadDataSources();
+
+    // Clear form
+    table.columns.forEach(col => {
+      const input = document.getElementById(`dataEntry_${col.id}`);
+      if (input) input.value = '';
+    });
+
+  } catch (err) {
+    alert('Error: ' + err.message);
+  }
+}
+
+async function viewSourceData(sourceId) {
+  // Could open a modal or expand inline - for now, alert
+  try {
+    const data = await api(`/custom/tables/${sourceId}/rows`);
+    console.log('Source data:', data);
+    alert(`This source has ${data.rows.length} rows. Check browser console for details.`);
+  } catch (err) {
+    alert('Error: ' + err.message);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+async function init() {
+  await checkAuth();
+  await loadStanzas();
+}
+
+init();
+</script>
+</body>
+</html>

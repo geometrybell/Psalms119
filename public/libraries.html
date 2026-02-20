@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Manager — Psalm 119</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Cinzel:wght@400;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1510;
+    --parchment: #f7f2e8;
+    --parchment-dark: #ede7d5;
+    --gold: #b8913a;
+    --gold-light: #d4a853;
+    --slate: #4a5568;
+    --muted: #8c7d6b;
+    --border: #d5c9b0;
+    --shadow: 0 4px 24px rgba(26,21,16,0.12);
+    --success: #2d5a3d;
+    --crimson: #8b1a2a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    background: var(--parchment);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: var(--ink);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--gold);
+  }
+  .logo {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    color: var(--gold-light);
+  }
+  .nav-links { display: flex; gap: 1.5rem; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    padding: 0.5rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold-light); }
+  .nav-links a.active {
+    border-color: var(--gold);
+    color: var(--gold-light);
+    background: rgba(184,145,58,0.1);
+  }
+
+  /* Main Tabs */
+  .main-view { display: none; padding: 2rem; }
+  .main-view.active { display: block; }
+
+  /* LIBRARIES VIEW */
+  .libraries-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+  .page-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    color: var(--ink);
+  }
+  .btn {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    padding: 0.6rem 1.2rem;
+    border: 1px solid var(--border);
+    background: var(--ink);
+    color: var(--gold-light);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+  .btn:hover { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+  .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.7rem; }
+  .btn-secondary { background: white; color: var(--ink); }
+  .btn-danger { background: var(--crimson); border-color: var(--crimson); color: white; }
+  .btn-danger:hover { background: #6b1a2a; }
+
+  /* Library Cards */
+  .libraries-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 1.5rem;
+  }
+  .library-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .library-header {
+    background: var(--ink);
+    color: var(--gold-light);
+    padding: 0.75rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .library-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.08em;
+  }
+  .library-actions { display: flex; gap: 0.5rem; }
+  .library-actions button {
+    background: none;
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    padding: 0.25rem 0.5rem;
+    font-size: 0.65rem;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+  .library-actions button:hover { background: var(--gold); color: var(--ink); }
+
+  /* Data Table */
+  .library-table-wrap {
+    max-height: 300px;
+    overflow: auto;
+  }
+  .library-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  .library-table th {
+    background: var(--parchment);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--slate);
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+  }
+  .library-table td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--parchment-dark);
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .library-table tr:hover td { background: rgba(184,145,58,0.05); }
+  .library-table .row-actions {
+    width: 50px;
+    text-align: center;
+  }
+  .library-table .row-actions button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .library-table .row-actions button:hover { color: var(--crimson); }
+
+  .library-footer {
+    padding: 0.75rem 1rem;
+    background: var(--parchment);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .library-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .empty-library {
+    padding: 2rem;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  /* UI ASSEMBLER VIEW */
+  .assembler-layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 2rem;
+    min-height: calc(100vh - 150px);
+  }
+
+  .assembler-sidebar {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+  .sidebar-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .source-item {
+    padding: 0.6rem 0.75rem;
+    margin-bottom: 0.5rem;
+    background: var(--parchment);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: grab;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .source-item:hover {
+    border-color: var(--gold);
+    background: white;
+  }
+  .source-item.dragging {
+    opacity: 0.5;
+    border-style: dashed;
+  }
+  .source-item-name {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  .source-item-cols {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .assembler-canvas {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    min-height: 500px;
+  }
+  .canvas-header {
+    background: var(--parchment-dark);
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .canvas-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    color: var(--slate);
+  }
+
+  .canvas-body {
+    padding: 1.5rem;
+    min-height: 400px;
+  }
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: 6px;
+    padding: 2rem;
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    transition: all 0.2s;
+  }
+  .drop-zone.drag-over {
+    border-color: var(--gold);
+    background: rgba(184,145,58,0.05);
+  }
+  .drop-zone.has-content {
+    border-style: solid;
+    border-color: var(--border);
+    text-align: left;
+    padding: 1rem;
+  }
+
+  .placed-item {
+    background: var(--parchment);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .placed-item-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .placed-item-name {
+    font-weight: 600;
+  }
+  .placed-item-col {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .placed-item select {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+  }
+  .placed-item button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  .placed-item button:hover { color: var(--crimson); }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(26,21,16,0.7);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.visible { display: flex; }
+  .modal {
+    background: var(--parchment);
+    border-radius: 8px;
+    padding: 2rem;
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.2rem;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+  .form-group {
+    margin-bottom: 1.25rem;
+  }
+  .form-group label {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: white;
+  }
+  .form-group input:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+
+  .columns-input {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: white;
+    min-height: 45px;
+  }
+  .column-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.5rem;
+    background: var(--parchment);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+  }
+  .column-tag button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+  .column-tag button:hover { color: var(--crimson); }
+  .columns-input input {
+    border: none;
+    outline: none;
+    flex: 1;
+    min-width: 100px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    padding: 0.25rem;
+  }
+
+  .modal-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .modal-buttons button { flex: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Psalm 119 Data Manager</div>
+  <nav class="nav-links">
+    <a href="#libraries" class="active" onclick="showView('libraries')">Libraries</a>
+    <a href="#assembler" onclick="showView('assembler')">UI Assembler</a>
+    <a href="/">← Dashboard</a>
+  </nav>
+</header>
+
+<!-- LIBRARIES VIEW -->
+<div class="main-view active" id="view-libraries">
+  <div class="libraries-header">
+    <h1 class="page-title">Data Libraries</h1>
+    <button class="btn" onclick="showNewLibraryModal()">+ New Library</button>
+  </div>
+
+  <div class="libraries-grid" id="librariesGrid">
+    <!-- Libraries will be rendered here -->
+  </div>
+</div>
+
+<!-- UI ASSEMBLER VIEW -->
+<div class="main-view" id="view-assembler">
+  <div class="libraries-header">
+    <h1 class="page-title">UI Assembler</h1>
+    <button class="btn" onclick="saveLayout()">Save Layout</button>
+  </div>
+
+  <div class="assembler-layout">
+    <aside class="assembler-sidebar">
+      <div class="sidebar-title">Available Data</div>
+      <div id="sourcesList">
+        <!-- Draggable sources -->
+      </div>
+    </aside>
+
+    <main class="assembler-canvas">
+      <div class="canvas-header">
+        <span class="canvas-title">Verse Display Layout</span>
+        <button class="btn btn-sm btn-secondary" onclick="clearLayout()">Clear All</button>
+      </div>
+      <div class="canvas-body">
+        <div class="drop-zone" id="dropZone1" ondrop="handleDrop(event, 1)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+          <span class="drop-hint">Drag a library here for Row 1</span>
+        </div>
+        <div class="drop-zone" id="dropZone2" ondrop="handleDrop(event, 2)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+          <span class="drop-hint">Drag a library here for Row 2</span>
+        </div>
+        <div class="drop-zone" id="dropZone3" ondrop="handleDrop(event, 3)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+          <span class="drop-hint">Drag a library here for Row 3</span>
+        </div>
+        <button class="btn btn-sm btn-secondary" onclick="addDropZone()">+ Add Row</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- NEW LIBRARY MODAL -->
+<div class="modal-overlay" id="newLibraryModal">
+  <div class="modal">
+    <h2>Create New Library</h2>
+    <div class="form-group">
+      <label>Library Name</label>
+      <input type="text" id="newLibName" placeholder="e.g., NIV Notes">
+    </div>
+    <div class="form-group">
+      <label>Columns (press Enter to add)</label>
+      <div class="columns-input" id="columnsInput">
+        <input type="text" id="colInput" placeholder="Type column name..." onkeydown="handleColInput(event)">
+      </div>
+    </div>
+    <div class="modal-buttons">
+      <button class="btn btn-secondary" onclick="hideNewLibraryModal()">Cancel</button>
+      <button class="btn" onclick="createLibrary()">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ROW MODAL -->
+<div class="modal-overlay" id="addRowModal">
+  <div class="modal">
+    <h2>Add Row to <span id="addRowLibName"></span></h2>
+    <div id="addRowFields"></div>
+    <div class="modal-buttons">
+      <button class="btn btn-secondary" onclick="hideAddRowModal()">Cancel</button>
+      <button class="btn" onclick="saveRow()">Save Row</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// State
+let libraries = [];
+let newLibColumns = [];
+let currentEditLib = null;
+let layoutItems = {};
+let dropZoneCount = 3;
+const authToken = localStorage.getItem('token');
+
+// API
+async function api(endpoint, options = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+  const res = await fetch(`/api${endpoint}`, { ...options, headers });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'API error');
+  return data;
+}
+
+// Views
+function showView(view) {
+  document.querySelectorAll('.main-view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById(`view-${view}`).classList.add('active');
+  document.querySelector(`.nav-links a[onclick*="${view}"]`).classList.add('active');
+
+  if (view === 'assembler') renderSources();
+}
+
+// Load libraries
+async function loadLibraries() {
+  try {
+    const data = await api('/custom/tables');
+    libraries = data;
+    renderLibraries();
+    renderSources();
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+// Render library cards
+async function renderLibraries() {
+  const grid = document.getElementById('librariesGrid');
+
+  if (libraries.length === 0) {
+    grid.innerHTML = `
+      <div style="grid-column: 1/-1; text-align: center; padding: 4rem; color: var(--muted);">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">📚</div>
+        <h3 style="font-family: 'Cinzel', serif; margin-bottom: 0.5rem;">No Libraries Yet</h3>
+        <p>Create your first library to get started</p>
+      </div>
+    `;
+    return;
+  }
+
+  let html = '';
+  for (const lib of libraries) {
+    // Fetch columns and rows
+    let columns = [];
+    let rows = [];
+    try {
+      const tableData = await api(`/custom/tables/${lib.id}`);
+      columns = tableData.columns || [];
+      const rowData = await api(`/custom/tables/${lib.id}/rows`);
+      rows = rowData.rows || [];
+    } catch (e) {}
+
+    html += `
+      <div class="library-card">
+        <div class="library-header">
+          <span class="library-name">${lib.name}</span>
+          <div class="library-actions">
+            <button onclick="showAddRowModal(${lib.id}, '${lib.name}')">+ Row</button>
+            <button onclick="addColumn(${lib.id})">+ Col</button>
+            <button onclick="deleteLibrary(${lib.id})">×</button>
+          </div>
+        </div>
+        <div class="library-table-wrap">
+          ${columns.length > 0 ? `
+            <table class="library-table">
+              <thead>
+                <tr>
+                  ${columns.map(c => `<th>${c.column_name}</th>`).join('')}
+                  <th class="row-actions"></th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.length > 0 ? rows.map(row => `
+                  <tr>
+                    ${columns.map(c => `<td title="${row.cells?.[c.column_name] || ''}">${row.cells?.[c.column_name] || '—'}</td>`).join('')}
+                    <td class="row-actions"><button onclick="deleteRow(${row.id})">×</button></td>
+                  </tr>
+                `).join('') : `
+                  <tr><td colspan="${columns.length + 1}" class="empty-library">No data yet</td></tr>
+                `}
+              </tbody>
+            </table>
+          ` : `<div class="empty-library">No columns defined</div>`}
+        </div>
+        <div class="library-footer">
+          <span class="library-meta">${columns.length} columns · ${rows.length} rows</span>
+        </div>
+      </div>
+    `;
+  }
+  grid.innerHTML = html;
+}
+
+// New Library Modal
+function showNewLibraryModal() {
+  newLibColumns = [];
+  document.getElementById('newLibName').value = '';
+  renderColumnTags();
+  document.getElementById('newLibraryModal').classList.add('visible');
+}
+
+function hideNewLibraryModal() {
+  document.getElementById('newLibraryModal').classList.remove('visible');
+}
+
+function handleColInput(e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const val = e.target.value.trim();
+    if (val && !newLibColumns.includes(val)) {
+      newLibColumns.push(val);
+      renderColumnTags();
+    }
+    e.target.value = '';
+  }
+}
+
+function renderColumnTags() {
+  const container = document.getElementById('columnsInput');
+  const input = document.getElementById('colInput');
+  container.innerHTML = newLibColumns.map((col, i) => `
+    <span class="column-tag">${col}<button onclick="removeCol(${i})">×</button></span>
+  `).join('');
+  container.appendChild(input);
+}
+
+function removeCol(i) {
+  newLibColumns.splice(i, 1);
+  renderColumnTags();
+}
+
+async function createLibrary() {
+  const name = document.getElementById('newLibName').value.trim();
+  if (!name) return alert('Enter a name');
+
+  try {
+    const lib = await api('/custom/tables', {
+      method: 'POST',
+      body: JSON.stringify({ name, description: '' })
+    });
+
+    for (let i = 0; i < newLibColumns.length; i++) {
+      await api(`/custom/tables/${lib.id}/columns`, {
+        method: 'POST',
+        body: JSON.stringify({ column_name: newLibColumns[i], column_type: 'text', column_order: i })
+      });
+    }
+
+    hideNewLibraryModal();
+    loadLibraries();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+// Add Column
+async function addColumn(libId) {
+  const name = prompt('Column name:');
+  if (!name) return;
+  try {
+    await api(`/custom/tables/${libId}/columns`, {
+      method: 'POST',
+      body: JSON.stringify({ column_name: name, column_type: 'text' })
+    });
+    loadLibraries();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+// Add Row Modal
+async function showAddRowModal(libId, libName) {
+  currentEditLib = libId;
+  document.getElementById('addRowLibName').textContent = libName;
+
+  try {
+    const table = await api(`/custom/tables/${libId}`);
+    const columns = table.columns || [];
+
+    document.getElementById('addRowFields').innerHTML = columns.map(col => `
+      <div class="form-group">
+        <label>${col.column_name}</label>
+        <input type="text" id="rowField_${col.id}" data-col="${col.column_name}">
+      </div>
+    `).join('');
+
+    document.getElementById('addRowModal').classList.add('visible');
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+function hideAddRowModal() {
+  document.getElementById('addRowModal').classList.remove('visible');
+}
+
+async function saveRow() {
+  const cells = {};
+  document.querySelectorAll('#addRowFields input').forEach(inp => {
+    const col = inp.dataset.col;
+    if (inp.value.trim()) cells[col] = inp.value.trim();
+  });
+
+  try {
+    await api(`/custom/tables/${currentEditLib}/rows`, {
+      method: 'POST',
+      body: JSON.stringify({ cells })
+    });
+    hideAddRowModal();
+    loadLibraries();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+// Delete
+async function deleteLibrary(id) {
+  if (!confirm('Delete this library?')) return;
+  try {
+    await api(`/custom/tables/${id}`, { method: 'DELETE' });
+    loadLibraries();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function deleteRow(rowId) {
+  if (!confirm('Delete this row?')) return;
+  try {
+    await api(`/custom/rows/${rowId}`, { method: 'DELETE' });
+    loadLibraries();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+// UI ASSEMBLER
+async function renderSources() {
+  const container = document.getElementById('sourcesList');
+
+  let html = '';
+  for (const lib of libraries) {
+    let cols = [];
+    try {
+      const t = await api(`/custom/tables/${lib.id}`);
+      cols = t.columns || [];
+    } catch {}
+
+    html += `
+      <div class="source-item" draggable="true" ondragstart="handleDragStart(event, ${lib.id}, '${lib.name}')" ondragend="handleDragEnd(event)">
+        <div class="source-item-name">${lib.name}</div>
+        <div class="source-item-cols">${cols.map(c => c.column_name).join(', ') || 'No columns'}</div>
+      </div>
+    `;
+  }
+
+  container.innerHTML = html || '<p style="color:var(--muted);font-size:0.85rem;">Create libraries first</p>';
+}
+
+let dragData = null;
+
+function handleDragStart(e, libId, libName) {
+  dragData = { libId, libName };
+  e.target.classList.add('dragging');
+}
+
+function handleDragEnd(e) {
+  e.target.classList.remove('dragging');
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+
+function handleDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+
+async function handleDrop(e, zoneNum) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+
+  if (!dragData) return;
+
+  // Get columns
+  let cols = [];
+  try {
+    const t = await api(`/custom/tables/${dragData.libId}`);
+    cols = t.columns || [];
+  } catch {}
+
+  layoutItems[zoneNum] = layoutItems[zoneNum] || [];
+  layoutItems[zoneNum].push({
+    libId: dragData.libId,
+    libName: dragData.libName,
+    columns: cols,
+    selectedCol: cols[0]?.column_name || ''
+  });
+
+  renderDropZone(zoneNum);
+}
+
+function renderDropZone(zoneNum) {
+  const zone = document.getElementById(`dropZone${zoneNum}`);
+  const items = layoutItems[zoneNum] || [];
+
+  if (items.length === 0) {
+    zone.classList.remove('has-content');
+    zone.innerHTML = `<span class="drop-hint">Drag a library here for Row ${zoneNum}</span>`;
+    return;
+  }
+
+  zone.classList.add('has-content');
+  zone.innerHTML = items.map((item, idx) => `
+    <div class="placed-item">
+      <div class="placed-item-info">
+        <span class="placed-item-name">${item.libName}</span>
+        <span class="placed-item-col">→</span>
+        <select onchange="updateSelectedCol(${zoneNum}, ${idx}, this.value)">
+          ${item.columns.map(c => `<option value="${c.column_name}" ${c.column_name === item.selectedCol ? 'selected' : ''}>${c.column_name}</option>`).join('')}
+        </select>
+      </div>
+      <button onclick="removePlacedItem(${zoneNum}, ${idx})">×</button>
+    </div>
+  `).join('');
+}
+
+function updateSelectedCol(zoneNum, idx, col) {
+  layoutItems[zoneNum][idx].selectedCol = col;
+}
+
+function removePlacedItem(zoneNum, idx) {
+  layoutItems[zoneNum].splice(idx, 1);
+  renderDropZone(zoneNum);
+}
+
+function addDropZone() {
+  dropZoneCount++;
+  const zone = document.createElement('div');
+  zone.className = 'drop-zone';
+  zone.id = `dropZone${dropZoneCount}`;
+  zone.ondrop = (e) => handleDrop(e, dropZoneCount);
+  zone.ondragover = handleDragOver;
+  zone.ondragleave = handleDragLeave;
+  zone.innerHTML = `<span class="drop-hint">Drag a library here for Row ${dropZoneCount}</span>`;
+
+  const btn = document.querySelector('.canvas-body button');
+  btn.parentNode.insertBefore(zone, btn);
+}
+
+function clearLayout() {
+  layoutItems = {};
+  for (let i = 1; i <= dropZoneCount; i++) {
+    const zone = document.getElementById(`dropZone${i}`);
+    if (zone) {
+      zone.classList.remove('has-content');
+      zone.innerHTML = `<span class="drop-hint">Drag a library here for Row ${i}</span>`;
+    }
+  }
+}
+
+function saveLayout() {
+  localStorage.setItem('uiLayout', JSON.stringify(layoutItems));
+  alert('Layout saved! It will be used on the Dashboard.');
+}
+
+// Init
+loadLibraries();
+</script>
+</body>
+</html>
